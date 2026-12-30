@@ -1,208 +1,207 @@
-# 📲 PolarBear Panel Mobile — Push Notification (FCM) Setup
+# 📲 PolarBear Panel Mobile — 通知（FCM 推送）配置说明
 
-> A step-by-step guide to getting the whole flow working:
-> **server offline / CPU / RAM / disk overload → phone receives a push notification.**
-> Written to be beginner-friendly — just follow along.
+> 这篇教你从零开始，把「服务器掉线 / CPU / 内存 / 磁盘过载 → 手机收到推送通知」这条链路跑通。
+> 写得很啰嗦，照着做就行。
 
 ---
 
-## 1. How the whole thing works (read this first)
+## 一、先搞懂整条链路（很重要）
 
-Push notifications are not done by the app alone. It needs **the App + the Dashboard server + Firebase** working together:
+推送不是 App 一个人能完成的，需要 **App + Dashboard 服务端 + Firebase** 三方配合：
 
 ```
-① Android App                       ② Your server (Dashboard)              ③ Firebase Cloud
-┌──────────────┐                   ┌───────────────────────┐               ┌──────────────┐
-│  get FCM token│── report token ─▶│  store into push_tokens│              │              │
-│               │                   │  detect alert          │── OAuth2 ──▶│  FCM service │
-│  receive push ◀──────────────────┼────────────────────────┼── push ─────│              │
-└──────────────┘                   └───────────────────────┘               └──────────────┘
+① 手机 App                         ② 你的服务器(Dashboard)              ③ Firebase 云
+┌──────────────┐                 ┌───────────────────────┐            ┌──────────────┐
+│ 拿 FCM token │──上报 token────▶│ 存进 push_tokens 表    │            │              │
+│              │                 │  检测到告警(掉线/过载)  │──OAuth2──▶│  FCM 服务     │
+│  收到通知 ◀──┼─────────────────┼───────────────────────┼──推送──────│              │
+└──────────────┘                 └───────────────────────┘            └──────────────┘
 ```
 
-In three sentences:
-1. **App**: asks Firebase for a "device token", then reports that token to your Dashboard.
-2. **Dashboard**: when it detects an alert, it uses `service-account.json` to authenticate with Firebase, then asks Firebase to push a notification to that token.
-3. **Firebase**: the messenger in the middle that delivers the notification to the phone.
+三句话总结：
+1. **App**：向 Firebase 要一个「设备 token」，然后把这个 token 报给你的 Dashboard。
+2. **Dashboard**：检测到告警时，用 `service-account.json` 去 Firebase 换权限，再让 Firebase 把通知推给那个 token。
+3. **Firebase**：中间的信使，负责「把通知送到手机」。
 
-That's why there are **two Firebase files** with completely different purposes:
+所以你会看到有两个 Firebase 文件，作用完全不同：
 
-| File | Used by | Where it goes | Can it be committed to git? |
-|------|---------|---------------|-----------------------------|
-| `google-services.json` | **The App** (tells the app which Firebase project to use) | `app/` folder | ✅ Yes — public config, no private key |
-| `service-account.json` | **The server** (the "key" the server uses to send pushes) | on your server | ❌ No — contains a private key |
+| 文件 | 给谁用 | 放哪 | 能提交 git 吗 |
+|------|--------|------|--------------|
+| `google-services.json` | **App 用**（告诉 App 连哪个 Firebase 项目） | `app/` 目录 | ✅ 可以（公开配置，没有私钥） |
+| `service-account.json` | **服务端用**（服务端代表你发推送的「钥匙」） | 服务器上 | ❌ 绝对不能！含私钥 |
 
-> ⚠️ **`service-account.json` is a private key.** If it leaks, someone else can impersonate your project and send pushes / operate your Firebase. Never commit it, never put it in the app, never share it.
-
----
-
-## 2. What you need
-
-1. **An Android phone** (receiving pushes requires **Google Play services**; Huawei / some China-market ROMs without GMS can still view the panel, just not receive pushes).
-2. **A computer that can build**: JDK 17+ installed (easiest: install Android Studio, which bundles JBR).
-3. **A Google account** (needed for the Firebase console).
-4. **A running PolarBear Monitor Dashboard** (deploy the server first if you haven't — see [PolarBear Monitor](https://github.com/kkk6769/PolarBear-Monitor)).
+> ⚠️ **`service-account.json` 是私钥**，泄露 = 别人能冒充你的项目发推送、操作你的 Firebase。永远别提交 git、别放进 App、别发给别人。
 
 ---
 
-## 3. Apply for Firebase (one-time, ~5 minutes)
+## 二、准备工作（需要什么）
 
-### Step 1: Create a Firebase project
+1. **一台能装 App 的安卓手机**（接收推送需要手机有 **Google Play 服务**；华为/部分国内 ROM 没有 GMS 会收不到推送，但看面板没问题）。
+2. **电脑能编译**：装好 JDK 17+（推荐直接装 Android Studio，自带 JBR）。
+3. **一个 Google 账号**（去 Firebase 控制台要用）。
+4. **已经跑起来的 PolarBear Monitor Dashboard**（没有的话先部署服务端，见 [PolarBear Monitor](https://github.com/kkk6769/PolarBear-Monitor)）。
 
-1. Open https://console.firebase.google.com/ and sign in with your Google account.
-2. Click **"Add project"**.
-3. Name it anything, e.g. `PolarBear Monitor`.
-4. Click through the remaining steps (Google Analytics is optional and does not affect push).
+---
 
-### Step 2: Register the Android app (get `google-services.json`)
+## 三、申请 Firebase（一次性，约 5 分钟）
 
-1. In your new project, click the **Android icon** (the robot icon below the bear).
-2. Fill in the **Android package name**:
+### 第 1 步：创建 Firebase 项目
+
+1. 打开 https://console.firebase.google.com/ 并登录 Google 账号。
+2. 点「**Add project / 添加项目**」。
+3. 项目名随便起，比如 `PolarBear Monitor`。
+4. 后面几步一路「继续」即可（Google Analytics 可开可不开，不影响推送）。
+
+### 第 2 步：注册 Android 应用（拿到 google-services.json）
+
+1. 在刚建的项目里，点中间的 **Android 图标**（🐻 下面的机器人图标）。
+2. 填「**Android package name（软件包名）**」：
 
    ```
    PolarBear.Panel.Mobile
    ```
 
-   > ⚠️ **This must match exactly.** It is the `applicationId` of this project. If it's wrong, the app will fail to initialize Firebase.
+   > ⚠️ **这个包名必须一字不差**，就是本项目的 `applicationId`。填错会导致 App 初始化 Firebase 失败。
 
-3. Skip the remaining fields and click **"Register app"**.
-4. The next step gives you a **`google-services.json`** file — click **"Download"**.
-5. **Place it in the `app/` folder of this project** (path: `app/google-services.json`).
-6. The console will then suggest "add dependencies" — **you don't need to do that**, it's already wired up in this project's code.
+3. 其它项可跳过，点「**Register app / 注册应用**」。
+4. 下一步会给你一个 **`google-services.json`** 文件，点「**Download / 下载**」。
+5. **把这个文件放到本项目的 `app/` 目录下**（路径：`app/google-services.json`）。
+6. 之后 Firebase 控制台还让你做「添加依赖」之类，**不用做**——本项目代码里已经配好了。
 
-### Step 3: Generate the service account private key (get `service-account.json`)
+### 第 3 步：生成服务账号私钥（拿到 service-account.json）
 
-This file is for the **server**, not the app.
+这个文件是给**服务端**用的，不是给 App 用的。
 
-1. In the Firebase console, click the **gear ⚙️ → Project settings**.
-2. Switch to the **"Service accounts"** tab.
-3. Click **"Generate new private key"**.
-4. It downloads a `service-account.json`.
-5. **Put it on your server** (e.g. `/opt/polarbear/service-account.json`), then set the Dashboard environment variables:
+1. 在 Firebase 控制台，点左上角 **齿轮 ⚙️ → Project settings / 项目设置**。
+2. 切到「**Service accounts / 服务账号**」标签页。
+3. 点「**Generate new private key / 生成新的私钥**」。
+4. 会下载一个 `service-account.json`。
+5. **把它放到你的服务器上**（比如 `/opt/polarbear/service-account.json`），然后给 Dashboard 设置环境变量：
 
    ```bash
    POLARBEAR_FCM_CREDENTIALS=/opt/polarbear/service-account.json
    POLARBEAR_ALERT_ENABLED=true
    ```
 
-   > If you installed the server via `install.sh`, the script will prompt you for these. For manual deployment, add them to your service config.
+   > 用服务端 `install.sh` 装的话，脚本会引导你填这些；手动部署就自己在服务里加环境变量。
 
 ---
 
-## 4. Where the files go (one diagram)
+## 四、文件放哪（一张表看明白）
 
 ```
-This repo (your code)                    Your server
+本项目仓库（你的电脑/代码仓库）          服务器
 ├── app/
-│   └── google-services.json   ← from Step 2, put it here
-├── ... other source code ...
-└── (no service-account.json here)
+│   └── google-services.json   ← 第2步下载的，放这里
+├── ... 其它代码 ...
+└── (没有 service-account.json，别放这里)
 
-Your server
+服务器
 └── /opt/polarbear/
-    └── service-account.json   ← from Step 3, put it here
+    └── service-account.json   ← 第3步下载的，放这里
 ```
 
-Once more:
-- `app/google-services.json`: **safe to commit** (public config).
-- `service-account.json`: **server only**. The repo's `.gitignore` already excludes it (by filename).
+再强调一次：
+- `app/google-services.json`：**放进代码仓库没问题**（公开配置）。
+- `service-account.json`：**只在服务器上**，代码仓库的 `.gitignore` 已经把它屏蔽了。
 
 ---
 
-## 5. Build the app
+## 五、编译 App
 
-### 1. Make sure the file is in place
+### 1. 先确认文件就位
 
 ```
-app/google-services.json   ← must exist!
+app/google-services.json   ← 必须在！
 ```
 
-### 2. Build
+### 2. 编译
 
-Windows:
+Windows（命令行）：
 ```bat
 gradlew.bat assembleDebug
 ```
 
-macOS / Linux:
+macOS / Linux：
 ```bash
 ./gradlew assembleDebug
 ```
 
-> The first build downloads dependencies (Gradle + Firebase SDK, etc.) and needs network access — give it a few minutes.
+> 首次编译会自动下载依赖（Gradle + Firebase SDK 等），需要联网，耐心等几分钟。
 
-### 3. Output
+### 3. 产物位置
 
 ```
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Install this APK on your phone.
+把这个 APK 装到手机上即可。
 
 ---
 
-## 6. Run it and verify
+## 六、手机上跑起来 + 验证
 
-1. Install `app-debug.apk`.
-2. Open the app → go to **Settings** → enter your Dashboard URL (e.g. `http://192.168.1.5:8000`) → save.
-3. On first launch it asks for notification permission — tap **Allow** (without it, no notifications).
-4. Verify token reporting (connect the phone via USB and enable USB debugging):
+1. 安装 `app-debug.apk`。
+2. 打开 App → 进「设置」→ 填你的 Dashboard 地址（如 `http://192.168.1.5:8000`）→ 保存。
+3. 首次启动会弹「允许通知」权限，点**允许**（不给权限就收不到通知）。
+4. 验证 token 上报（电脑连手机开 USB 调试）：
    ```bash
    adb logcat -s PushRegistrar
    ```
-   Seeing these two lines means the app side is OK:
+   看到下面两行就说明 App 端 OK 了：
    ```
    PushRegistrar: token ready: xxxxxxxxxx...
    PushRegistrar: report http=200 resp={"ok":true}
    ```
-5. Then check the **server logs** — this line means the whole chain works:
+5. 再看**服务端日志**，出现下面这行就说明整个链路通了：
    ```
    [push] registered token platform=android
    ```
 
 ---
 
-## 7. Enable alerts on the server (what actually triggers a push)
+## 七、服务端开启告警（推送能发的关键）
 
-The app only *reports the token*. The *push itself* is triggered by the server when an alert fires. The server needs alerts enabled:
+App 只是「上报 token」，真正「发通知」是服务端在告警时触发的。服务端需要开启告警：
 
-| Env var | Default | Meaning |
-|---------|---------|---------|
-| `POLARBEAR_ALERT_ENABLED` | `false` | Must be `true` to enable alert pushes |
-| `POLARBEAR_ALERT_CPU` | `90` | CPU threshold % |
-| `POLARBEAR_ALERT_MEM` | `90` | Memory threshold % |
-| `POLARBEAR_ALERT_DISK` | `90` | Disk threshold % |
-| `POLARBEAR_ALERT_DURATION` | `10` | Overload must persist this many seconds |
-| `POLARBEAR_ALERT_OFFLINE_DURATION` | `10` | Offline must persist this many seconds |
-| `POLARBEAR_ALERT_COOLDOWN` | `300` | Cooldown seconds for the same alert |
-| `POLARBEAR_FCM_CREDENTIALS` | empty | Path to `service-account.json` |
+| 环境变量 | 默认 | 说明 |
+|----------|------|------|
+| `POLARBEAR_ALERT_ENABLED` | `false` | 必须设 `true` 才开告警推送 |
+| `POLARBEAR_ALERT_CPU` | `90` | CPU 阈值 % |
+| `POLARBEAR_ALERT_MEM` | `90` | 内存阈值 % |
+| `POLARBEAR_ALERT_DISK` | `90` | 磁盘阈值 % |
+| `POLARBEAR_ALERT_DURATION` | `10` | 过载持续多少秒才告警 |
+| `POLARBEAR_ALERT_OFFLINE_DURATION` | `10` | 掉线多少秒才告警 |
+| `POLARBEAR_ALERT_COOLDOWN` | `300` | 同一告警冷却秒数 |
+| `POLARBEAR_FCM_CREDENTIALS` | 空 | `service-account.json` 的路径 |
 
-Restart the Dashboard after setting these. The log should show `[alert] FCM notifier ready`.
-
----
-
-## 8. Troubleshooting
-
-| Symptom | Cause | Fix |
-|---------|-------|-----|
-| Build fails: "google-services.json not found" | File not in place | Put it at `app/google-services.json` |
-| Build fails: package_name mismatch | Wrong package name registered in Firebase | Must be `PolarBear.Panel.Mobile` |
-| No `PushRegistrar` logcat on the phone | Firebase not initialized | Check `app/google-services.json` + `applicationId` |
-| `getToken failed` | Phone can't reach Google / no Play services | Use a GMS device, check network |
-| `dashboard url not set, skip report` | Dashboard URL not set | Enter it in Settings |
-| `report http=404` | Server has no `/api/v1/push/register` route | Upgrade Dashboard to a push-capable version |
-| `report http=200` but no notifications | Alerts not enabled / no service-account.json | Check section 7 env vars |
-| Server log: `no registered tokens` | App token never reported | Re-verify section 6 |
+设置完重启 Dashboard，日志出现 `[alert] FCM notifier ready` 即成功。
 
 ---
 
-## 9. What's already implemented in the app (no need to change)
+## 八、常见问题排查
 
-| File | Purpose |
-|------|---------|
-| `PushRegistrar.kt` | Fetch FCM token + report to `/api/v1/push/register` |
-| `PolarBearFirebaseMessagingService.kt` | Re-report on token rotation + show notification on receive |
-| `MainActivity.kt` | Request notification permission + trigger token reporting on launch |
-| `App.kt` | Create the notification channel |
-| `AndroidManifest.xml` | Declare the FCM service + notification permission |
+| 现象 | 原因 | 处理 |
+|------|------|------|
+| 编译报「找不到 google-services.json」 | 文件没放对 | 放到 `app/google-services.json` |
+| 编译报 package_name 不匹配 | Firebase 注册的包名写错了 | 必须是 `PolarBear.Panel.Mobile` |
+| 手机 logcat 没有 `PushRegistrar` 日志 | Firebase 没初始化 | 检查 `app/google-services.json` + `applicationId` |
+| `getToken failed` | 手机连不上 Google / 无 Play 服务 | 换有 GMS 的手机、检查网络 |
+| `dashboard url not set, skip report` | 没填 Dashboard 地址 | 去设置里填 |
+| `report http=404` | 服务端没有 `/api/v1/push/register` 接口 | 升级 Dashboard 到支持推送的版本 |
+| `report http=200` 但收不到通知 | 服务端没开告警 / 没配 service-account.json | 检查第七节环境变量 |
+| 服务端日志 `no registered tokens` | App 的 token 没报上去 | 按第六节重新验证 |
 
-You only need to do **section 3 (apply for Firebase)** and **section 4 (place the files)**. The code is already done.
+---
+
+## 九、App 端哪些代码已经写好了（不用你改）
+
+| 文件 | 作用 |
+|------|------|
+| `PushRegistrar.kt` | 拿 FCM token + 上报到 `/api/v1/push/register` |
+| `PolarBearFirebaseMessagingService.kt` | token 轮换重报 + 收到推送弹通知 |
+| `MainActivity.kt` | 启动时申请通知权限 + 触发 token 上报 |
+| `App.kt` | 创建通知渠道 |
+| `AndroidManifest.xml` | 声明 FCM service + 通知权限 |
+
+你只需要做**第三节（申请 Firebase）和第四节（放文件）**，代码基本不用动。
