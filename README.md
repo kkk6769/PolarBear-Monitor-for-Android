@@ -90,7 +90,11 @@ app/src/main/java/PolarBear/Panel/Mobile/Workplace/
 - 服务端：[PolarBear Monitor](https://github.com/kkk6769/PolarBear-Monitor)（Go 后端 + React 前端）
 - 推送链路：服务端告警引擎 → FCM → 本 App
 
+## 推送通知配置
+
+完整图文教程（Firebase 申请 → 文件放置 → 编译 → 验证 → 排错）见 **[FCM-SETUP.md](FCM-SETUP.md)**。
+
 ## 说明
 
-- 本仓库不含 Firebase 私钥 `service-account.json`（已加入 `.gitignore`），仅含公开的 `google-services.json`。
+- 本仓库不含 Firebase 私钥 `service-account.json`（已加入 `.gitignore`）；`google-services.json` 是公开配置，可正常提交。
 - 收到推送的前提：服务端已开启告警（`POLARBEAR_ALERT_ENABLED=true`）并配置好 FCM `service-account.json`。
