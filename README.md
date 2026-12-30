@@ -96,5 +96,5 @@ app/src/main/java/PolarBear/Panel/Mobile/Workplace/
 
 ## 说明
 
-- 本仓库不含 Firebase 私钥 `service-account.json`（已加入 `.gitignore`）；`google-services.json` 是公开配置，可正常提交。
+- `google-services.json` 是 Firebase 的公开客户端配置，已随仓库提供；`service-account.json` 是服务端使用的私钥文件，未包含在本仓库中，请勿提交或公开。
 - 收到推送的前提：服务端已开启告警（`POLARBEAR_ALERT_ENABLED=true`）并配置好 FCM `service-account.json`。
