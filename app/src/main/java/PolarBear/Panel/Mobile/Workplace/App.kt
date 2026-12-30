@@ -11,9 +11,6 @@ class App : Application() {
         super.onCreate()
         Appearance.apply(this)
         createNotificationChannel()
-        if (Prefs.getDashboardUrl(this) == null) {
-            Prefs.setDashboardUrl(this, Prefs.DEFAULT_URL)
-        }
         Repository.setBaseUrl(Prefs.getDashboardUrl(this))
         Repository.start()
     }

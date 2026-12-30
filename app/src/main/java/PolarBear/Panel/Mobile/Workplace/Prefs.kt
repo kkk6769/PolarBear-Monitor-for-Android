@@ -4,8 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 
 object Prefs {
-    const val DEFAULT_URL = "http://94.23.38.49:8000"
-
     private const val NAME = "polarbear_prefs"
     private const val KEY_DASHBOARD_URL = "dashboard_url"
     private const val KEY_THEME = "theme"
