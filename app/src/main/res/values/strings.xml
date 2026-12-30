@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">PolarBear Monitor</string>
+
+    <!-- Header -->
+    <string name="app_title">PolarBear Monitor</string>
+    <string name="app_footer">🐻‍❄️ PolarBear Monitor · %1$d servers monitored</string>
+    <string name="header_admin">Admin</string>
+    <string name="header_greeting">👋 Welcome</string>
+    <string name="header_current_time">Current Time</string>
+    <string name="online_count">%1$d / %2$d online</string>
+    <string name="connected">Connected</string>
+    <string name="disconnected">Disconnected</string>
+
+    <!-- Overview -->
+    <string name="overview_total">Total</string>
+    <string name="overview_online">Online</string>
+    <string name="overview_offline">Offline</string>
+    <string name="overview_network">Network</string>
+    <string name="overview_up">↑ Up</string>
+    <string name="overview_down">↓ Down</string>
+
+    <!-- Server card -->
+    <string name="card_online">Online</string>
+    <string name="card_offline">Offline</string>
+    <string name="card_cpu">CPU</string>
+    <string name="card_mem">MEM</string>
+    <string name="card_disk">Disk</string>
+    <string name="card_up">↑ Up</string>
+    <string name="card_down">↓ Down</string>
+    <string name="card_waiting">Waiting…</string>
+    <string name="card_uptime">Uptime</string>
+    <string name="card_na">--</string>
+
+    <!-- Detail -->
+    <string name="detail_not_found">Server not found</string>
+    <string name="detail_back">← Back</string>
+    <string name="detail_uptime">Uptime</string>
+    <string name="detail_arch">Arch</string>
+    <string name="detail_mem_total">Total Memory</string>
+    <string name="detail_disk_total">Total Disk</string>
+    <string name="detail_region">Region</string>
+    <string name="detail_os">OS</string>
+    <string name="detail_cpu">CPU</string>
+    <string name="detail_load">Load</string>
+    <string name="detail_upload">Upload</string>
+    <string name="detail_download">Download</string>
+    <string name="detail_collecting">Collecting…</string>
+
+    <!-- Charts -->
+    <string name="chart_cpu">CPU Usage (%)</string>
+    <string name="chart_mem_swap">Memory / Swap (%)</string>
+    <string name="chart_disk">Disk Usage (%)</string>
+    <string name="chart_net_out">Upload (KB/s)</string>
+    <string name="chart_net_in">Download (KB/s)</string>
+
+    <!-- List empty -->
+    <string name="server_list_waiting">Waiting for Agent…</string>
+
+    <!-- Time units -->
+    <string name="time_sec">s</string>
+    <string name="time_min">m</string>
+    <string name="time_hour">h</string>
+    <string name="time_day">d</string>
+
+    <!-- Settings -->
+    <string name="action_settings">Settings</string>
+    <string name="action_save">Save</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_url_hint">Dashboard URL (e.g. http://94.23.38.49:8000)</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_lang_zh">中文</string>
+    <string name="settings_lang_en">English</string>
+    <string name="msg_saved">Saved</string>
+    <string name="msg_invalid_url">Invalid URL, must start with http:// or https://</string>
+    <string name="msg_need_settings">Please set the Dashboard URL in Settings first</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Alerts</string>
+    <string name="notif_channel_desc">Server status alerts</string>
+</resources>

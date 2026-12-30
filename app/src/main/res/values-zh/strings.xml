@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">PolarBear Monitor</string>
+
+    <!-- Header -->
+    <string name="app_title">PolarBear Monitor</string>
+    <string name="app_footer">🐻‍❄️ PolarBear Monitor · %1$d 台服务器监控中</string>
+    <string name="header_admin">管理</string>
+    <string name="header_greeting">👋 欢迎使用</string>
+    <string name="header_current_time">当前时间</string>
+    <string name="online_count">%1$d / %2$d 在线</string>
+    <string name="connected">已连接</string>
+    <string name="disconnected">未连接</string>
+
+    <!-- Overview -->
+    <string name="overview_total">总计</string>
+    <string name="overview_online">在线</string>
+    <string name="overview_offline">离线</string>
+    <string name="overview_network">网络</string>
+    <string name="overview_up">↑ 上行</string>
+    <string name="overview_down">↓ 下行</string>
+
+    <!-- Server card -->
+    <string name="card_online">在线</string>
+    <string name="card_offline">离线</string>
+    <string name="card_cpu">CPU</string>
+    <string name="card_mem">MEM</string>
+    <string name="card_disk">磁盘</string>
+    <string name="card_up">↑ 上行</string>
+    <string name="card_down">↓ 下行</string>
+    <string name="card_waiting">等待中…</string>
+    <string name="card_uptime">运行</string>
+    <string name="card_na">--</string>
+
+    <!-- Detail -->
+    <string name="detail_not_found">服务器未找到</string>
+    <string name="detail_back">← 返回首页</string>
+    <string name="detail_uptime">运行时间</string>
+    <string name="detail_arch">架构</string>
+    <string name="detail_mem_total">内存总量</string>
+    <string name="detail_disk_total">磁盘总量</string>
+    <string name="detail_region">地区</string>
+    <string name="detail_os">系统</string>
+    <string name="detail_cpu">CPU</string>
+    <string name="detail_load">负载</string>
+    <string name="detail_upload">上传</string>
+    <string name="detail_download">下载</string>
+    <string name="detail_collecting">收集数据中…</string>
+
+    <!-- Charts -->
+    <string name="chart_cpu">CPU 使用率 (%)</string>
+    <string name="chart_mem_swap">内存 / Swap (%)</string>
+    <string name="chart_disk">磁盘使用率 (%)</string>
+    <string name="chart_net_out">网络上行 (KB/s)</string>
+    <string name="chart_net_in">网络下行 (KB/s)</string>
+
+    <!-- List empty -->
+    <string name="server_list_waiting">等待 Agent 连接…</string>
+
+    <!-- Time units -->
+    <string name="time_sec">秒</string>
+    <string name="time_min">分钟</string>
+    <string name="time_hour">小时</string>
+    <string name="time_day">天</string>
+
+    <!-- Settings -->
+    <string name="action_settings">设置</string>
+    <string name="action_save">保存</string>
+    <string name="settings_title">设置</string>
+    <string name="settings_url_hint">Dashboard 地址（例如 http://94.23.38.49:8000）</string>
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_lang_zh">中文</string>
+    <string name="settings_lang_en">English</string>
+    <string name="msg_saved">已保存</string>
+    <string name="msg_invalid_url">地址无效，需以 http:// 或 https:// 开头</string>
+    <string name="msg_need_settings">请先到设置里填写 Dashboard 地址</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">告警</string>
+    <string name="notif_channel_desc">服务器状态告警</string>
+</resources>

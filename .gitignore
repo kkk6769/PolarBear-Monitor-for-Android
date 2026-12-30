@@ -1,0 +1,18 @@
+*.iml
+.gradle
+.kotlin
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Firebase 私钥（绝不提交）
+service-account.json
+
+# 本地开发参考与缓存
+_reference/
+Git推送参考文档.md
