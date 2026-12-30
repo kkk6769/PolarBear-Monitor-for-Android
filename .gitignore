@@ -10,7 +10,8 @@
 .cxx
 local.properties
 
-# Firebase 私钥（绝不提交）
+# Firebase 目录（含私钥 service-account.json，整个目录绝不提交）
+firebase/
 service-account.json
 
 # 本地开发参考与缓存
